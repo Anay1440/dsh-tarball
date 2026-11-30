@@ -33,7 +33,7 @@ Local offline build of `@deepseek-ai/dsh` (`dsh` CLI) and its workspace/vendored
    ```sh
    mkdir dsh-local && cd dsh-local
    node -e "const fs=require('fs'),p=require('path'),u=require('url'),{execFileSync}=require('child_process');const deps={},opt={};const ok=(l,v)=>!l||(!l.some(x=>x.startsWith('!'))?l.includes(v):!l.includes('!'+v));for(const d of ['../npm-vendor','../npm-dsh'])for(const f of fs.readdirSync(d))if(f.endsWith('.tgz')){const m=JSON.parse(execFileSync('tar',['-xOzf',p.join(d,f),'package/package.json'],{encoding:'utf8'}));(ok(m.os,process.platform)&&ok(m.cpu,process.arch)?deps:opt)[m.name]=u.pathToFileURL(p.resolve(d,f)).href;}fs.writeFileSync('package.json',JSON.stringify({name:'dsh-local',version:'0.0.0',private:true,dependencies:deps,optionalDependencies:opt},null,2));"
-   npm install --omit=optional
+   npm install --package-lock=false --omit=optional --ignore-scripts
    ```
    Run the CLI with:
    ```sh
