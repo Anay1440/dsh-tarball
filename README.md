@@ -2,43 +2,66 @@
 
 Completely local/offline build of `@deepseek-ai/dsh` (`dsh` CLI) with all DeepSeek server URLs replaced by `https://localhost:<port>` endpoints.
 
-## Contents
+## Repository Structure
 
-1. **Portable Windows x64 Bundle (Zero `npm install`, Zero Internet / Registry):**
-   - `dsh-win32-x64.zip.part1` through `dsh-win32-x64.zip.part7` (~526 MB combined)
-   - Pre-installed `node_modules` for **Windows x64** (Node.js `^24.22.3 || >=26.13.1`).
-2. **Raw Tarballs (for other platforms or local Verdaccio registries):**
-   - `dsh-npm-packages.zip` (~60.6 MB) containing `npm-vendor/` (17 tarballs) and `npm-dsh/` (420 tarballs).
+- **`windows/`** — Pre-installed portable bundle for **Windows x64** (`dsh-win32-x64.zip.part1`–`part7`, ~526 MB combined). Zero `npm install`, zero internet, zero npm registry needed.
+- **`mac/`** — Pre-installed portable bundle for **macOS Apple Silicon (`darwin-arm64`)** (`dsh-darwin-arm64.zip.part1`–`part6`, ~494 MB combined). Zero `npm install`, zero internet, zero npm registry needed.
+- **`dsh-npm-packages.zip`** — Raw `.tgz` tarballs (~60.6 MB) for Linux, Intel Mac, or publishing to a local Verdaccio registry.
+
+*(Requires Node.js `^24.22.3 || >=26.13.1` on the target machine.)*
 
 ---
 
-## Quick Start: Portable Windows x64 (No `npm install` Needed)
+## Windows x64 Setup (Offline / No `npm install`)
 
-Use this when the target machine is **Windows x64** with **no internet** and **npm registry disabled**:
+If you already have an older global `dsh` installed, remove it first:
+```powershell
+npm uninstall -g @deepseek-ai/dsh
+```
 
-1. **Recombine the split zip** (in Command Prompt or PowerShell):
+1. **Recombine and extract** (from the `windows/` folder):
    ```powershell
+   cd windows
    cmd /c copy /b dsh-win32-x64.zip.part1+dsh-win32-x64.zip.part2+dsh-win32-x64.zip.part3+dsh-win32-x64.zip.part4+dsh-win32-x64.zip.part5+dsh-win32-x64.zip.part6+dsh-win32-x64.zip.part7 dsh-win32-x64.zip
-   ```
-
-2. **Extract `dsh-win32-x64.zip`:**
-   ```powershell
-   Expand-Archive -Path dsh-win32-x64.zip -DestinationPath .
+   Expand-Archive -Path dsh-win32-x64.zip -DestinationPath . -Force
    cd dsh-win32-x64
    ```
 
-3. **Run directly (no `npm install`):**
+2. **Run directly:**
    ```powershell
    .\node_modules\.bin\dsh --help
    .\node_modules\.bin\dsh web
    ```
-   *(Optionally add the `node_modules\.bin` folder to your Windows `PATH` so you can run `dsh` from anywhere. If you had a previous global `dsh` installed, remove it first with `npm uninstall -g @deepseek-ai/dsh`.)*
+   *(Optionally add `node_modules\.bin` to your Windows `PATH` so you can run `dsh` from anywhere.)*
 
 ---
 
-## Alternative: Installing from `dsh-npm-packages.zip` (macOS / Linux / Custom Registry)
+## macOS Apple Silicon (`darwin-arm64`) Setup (Offline / No `npm install`)
 
-If you are on **macOS** or **Linux** (or want to publish to a local Verdaccio registry):
+If you already have an older global `dsh` installed, remove it first:
+```sh
+npm uninstall -g @deepseek-ai/dsh
+```
+
+1. **Recombine and extract** (from the `mac/` folder):
+   ```sh
+   cd mac
+   cat dsh-darwin-arm64.zip.part* > dsh-darwin-arm64.zip
+   unzip dsh-darwin-arm64.zip
+   cd dsh-darwin-arm64
+   ```
+
+2. **Ensure executable permissions and run:**
+   ```sh
+   chmod +x node_modules/.bin/*
+   ./node_modules/.bin/dsh --help
+   ./node_modules/.bin/dsh web
+   ```
+   *(If macOS Gatekeeper blocks any downloaded native `.node` binary, allow it in **System Settings → Privacy & Security** or run `xattr -dr com.apple.quarantine .` inside `dsh-darwin-arm64`.)*
+
+---
+
+## Alternative: Installing from `dsh-npm-packages.zip` (Linux / Intel Mac / Local Registry)
 
 1. **Unzip `dsh-npm-packages.zip`:**
    ```sh
