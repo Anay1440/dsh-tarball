@@ -10,7 +10,13 @@ Local offline build of `@deepseek-ai/dsh` (`dsh` CLI) and its workspace/vendored
 
 ## Setup on the Target Machine
 
-1. **Download and unzip `dsh-npm-packages.zip`:**
+1. **If you already have a global `dsh` installed, uninstall it first** so it doesn't shadow or conflict with the local build:
+   ```sh
+   npm uninstall -g @deepseek-ai/dsh
+   ```
+   *(If originally installed with `pnpm`, run `pnpm remove -g @deepseek-ai/dsh`. Verify no shim remains with `where.exe dsh` on Windows or `which -a dsh` on macOS/Linux.)*
+
+2. **Download and unzip `dsh-npm-packages.zip`:**
    - **PowerShell:**
      ```powershell
      Expand-Archive -Path dsh-npm-packages.zip -DestinationPath .
@@ -20,22 +26,20 @@ Local offline build of `@deepseek-ai/dsh` (`dsh` CLI) and its workspace/vendored
      unzip dsh-npm-packages.zip
      ```
 
-2. **Install the packages locally:**
+3. **Install the packages:**
 
-   ### Option A: Direct `npm install` (no local registry needed)
-   Create a directory for the CLI and install all local tarballs together so internal workspace dependencies resolve from the `.tgz` files:
+   ### Option A: Direct local install (no registry needed)
+   Create a directory next to `npm-vendor` and `npm-dsh`, generate a `package.json` pointing to all local tarballs (works on Windows PowerShell, macOS, and Linux without wildcard or command-line length limits), and install:
    ```sh
    mkdir dsh-local && cd dsh-local
-   npm init -y
-   npm install ../npm-vendor/*.tgz ../npm-dsh/*.tgz --omit=optional
+   node -e "const fs=require('fs'),p=require('path'),u=require('url'),{execFileSync}=require('child_process');const deps={},opt={};const ok=(l,v)=>!l||(!l.some(x=>x.startsWith('!'))?l.includes(v):!l.includes('!'+v));for(const d of ['../npm-vendor','../npm-dsh'])for(const f of fs.readdirSync(d))if(f.endsWith('.tgz')){const m=JSON.parse(execFileSync('tar',['-xOzf',p.join(d,f),'package/package.json'],{encoding:'utf8'}));(ok(m.os,process.platform)&&ok(m.cpu,process.arch)?deps:opt)[m.name]=u.pathToFileURL(p.resolve(d,f)).href;}fs.writeFileSync('package.json',JSON.stringify({name:'dsh-local',version:'0.0.0',private:true,dependencies:deps,optionalDependencies:opt},null,2));"
+   npm install --omit=optional
    ```
    Run the CLI with:
    ```sh
    npx dsh --help
    ```
-   *(Or install globally with `npm install -g ./npm-vendor/*.tgz ./npm-dsh/*.tgz --omit=optional`.)*
-
-   > **Note:** `--omit=optional` skips foreign-platform native optional packages. Third-party dependencies (e.g. `commander`, `zod`) still require access to npm or an existing npm cache.
+   *(Putting foreign-platform packages into `optionalDependencies` ensures `--omit=optional` skips them cleanly. Third-party dependencies like `commander` and `zod` still require access to npm or an existing npm cache.)*
 
    ### Option B: Publish to a local npm registry (e.g. Verdaccio)
    If you want `npm install -g @deepseek-ai/dsh` to work anywhere on the target machine, start a local registry (e.g. `http://localhost:4873`) and publish `npm-vendor` first, then `npm-dsh` in order:
