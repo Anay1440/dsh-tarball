@@ -5,7 +5,7 @@ Completely local/offline build of `@deepseek-ai/dsh` (`dsh` CLI) with all DeepSe
 ## Contents
 
 1. **Portable Windows x64 Bundle (Zero `npm install`, Zero Internet / Registry):**
-   - `dsh-win32-x64.zip.part1` & `dsh-win32-x64.zip.part2` (~80 MB each, ~160 MB combined)
+   - `dsh-win32-x64.zip.part1` through `dsh-win32-x64.zip.part7` (~526 MB combined)
    - Pre-installed `node_modules` for **Windows x64** (Node.js `^24.22.3 || >=26.13.1`).
 2. **Raw Tarballs (for other platforms or local Verdaccio registries):**
    - `dsh-npm-packages.zip` (~60.6 MB) containing `npm-vendor/` (17 tarballs) and `npm-dsh/` (420 tarballs).
@@ -18,7 +18,7 @@ Use this when the target machine is **Windows x64** with **no internet** and **n
 
 1. **Recombine the split zip** (in Command Prompt or PowerShell):
    ```powershell
-   cmd /c copy /b dsh-win32-x64.zip.part1+dsh-win32-x64.zip.part2 dsh-win32-x64.zip
+   cmd /c copy /b dsh-win32-x64.zip.part1+dsh-win32-x64.zip.part2+dsh-win32-x64.zip.part3+dsh-win32-x64.zip.part4+dsh-win32-x64.zip.part5+dsh-win32-x64.zip.part6+dsh-win32-x64.zip.part7 dsh-win32-x64.zip
    ```
 
 2. **Extract `dsh-win32-x64.zip`:**
